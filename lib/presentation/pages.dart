@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/booking.dart';
+import '../domain/reservations.dart';
 
 String _amount(int piastres) => '${(piastres / 100).toStringAsFixed(2)} EGP';
 
@@ -9,10 +10,12 @@ class EventListPage extends StatefulWidget {
     super.key,
     required this.load,
     required this.quote,
+    required this.book,
     required this.methods,
   });
   final GetEventsUseCase load;
   final CalculateTicketPriceUseCase quote;
+  final BookDemoSeat book;
   final List<String> methods;
   @override
   State<EventListPage> createState() => _EventListPageState();
@@ -60,6 +63,7 @@ class _EventListPageState extends State<EventListPage> {
                     builder: (_) => CheckoutPage(
                       event: event,
                       quote: widget.quote,
+                      book: widget.book,
                       methods: widget.methods,
                     ),
                   ),
@@ -78,10 +82,12 @@ class CheckoutPage extends StatefulWidget {
     super.key,
     required this.event,
     required this.quote,
+    required this.book,
     required this.methods,
   });
   final Event event;
   final CalculateTicketPriceUseCase quote;
+  final BookDemoSeat book;
   final List<String> methods;
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -101,12 +107,26 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _update();
   }
 
-  void _update() {
-    final builder = BookingBuilder(widget.event, seat, method)
-      ..parking = parking
-      ..merchandise = merch;
+  BookingRequest get _request =>
+      (BookingBuilder(widget.event, seat, method)
+            ..parking = parking
+            ..merchandise = merch)
+          .build();
+
+  void _bookDemo() {
+    String message;
     try {
-      quote = widget.quote(builder.build());
+      message = widget.book(_request).message;
+    } on FormatException catch (e) {
+      message = e.message;
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _update() {
+    try {
+      quote = widget.quote(_request);
       error = null;
     } on FormatException catch (e) {
       quote = null;
@@ -192,7 +212,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
               trailing: Text(_amount(current.total)),
             ),
           ],
-          const Text('Quote only. No payment or reservation will be made.'),
+          const Text(
+            'Simulation only. Uses sample payment details. No real charge or reservation.',
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: current == null ? null : _bookDemo,
+            child: const Text('Try demo booking'),
+          ),
         ],
       ),
     );

@@ -1,6 +1,6 @@
 # Masrah V2 | Ticket quote prototype
 
-Run `flutter pub get`, then `flutter run`. For the web: `flutter run -d chrome`. The app reads two fictional events from a local JSON fixture. Select an event, a seat category and a payment method to see the quote. No account, payment credentials, network gateway or real reservation are involved.
+Run `flutter pub get`, then `flutter run`. For the web: `flutter run -d chrome`. The app reads two fictional events from a local JSON fixture. Select an event, a seat category and a payment method to see the quote, then tap Try demo booking. The demo uses built-in test details. Do not enter real payment credentials.
 
 ## Layers
 
@@ -17,6 +17,8 @@ Implement `PaymentProcessor` in a new file. Return its fee in piastres and its m
 
 Built for web with Flutter 3.50.3 and opened in Chrome. The event list loaded. The 800 EGP Bronze ticket showed 112 EGP VAT, 22 EGP credit-card fees and a 934 EGP total. Extras are saved on the quote request only because their prices are not in the brief.
 
-## Not yet implemented
+## Checks and limits
 
-This is a quote prototype. Payment-specific validation, locking and releasing actual seat IDs, gateway callbacks, Fawry expiry and Vodafone Cash status checks are not implemented. No mobile device or emulator test was run. The original course attachments are not included in this public-source package.
+The booking demo validates sample card, Fawry, Vodafone Cash and wallet inputs and holds a local demo seat before simulating a payment result. Fawry seats expire after 24 hours in the in-memory ledger. The tests check bad inputs, duplicate holds and expiry. The ledger resets when the app restarts; it is not shared between devices. There are no live payment calls, SMS pushes, 3D Secure redirects or transaction polling. Native Android/iOS operation has not been verified.
+
+This public repository excludes original course attachments and uses a fictional fixture.

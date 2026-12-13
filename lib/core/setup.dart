@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import '../data/catalog.dart';
+import '../data/demo_flows.dart';
 import '../domain/booking.dart';
+import '../domain/reservations.dart';
 
 class _Config {
   _Config._();
@@ -52,12 +54,20 @@ class _Wallet implements PaymentProcessor {
   GetEventsUseCase events,
   CalculateTicketPriceUseCase quote,
   List<String> methods,
+  BookDemoSeat book,
 })
 setup() {
   final factory = PaymentMethodFactory(_Config.instance.processors);
+  final quote = CalculateTicketPriceUseCase(factory);
   return (
+    book: BookDemoSeat(quote, ReservationLedger(), {
+      'Credit Card': DemoCard(),
+      'Fawry': DemoFawry(),
+      'Vodafone Cash': DemoVodafone(),
+      'Digital Wallet': DemoWallet(),
+    }, DateTime.now),
     events: GetEventsUseCase(LocalEventRepository(rootBundle.loadString)),
-    quote: CalculateTicketPriceUseCase(factory),
+    quote: quote,
     methods: factory.methods,
   );
 }

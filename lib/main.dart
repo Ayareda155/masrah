@@ -13,6 +13,7 @@ void main() {
       home: EventListPage(
         load: services.events,
         quote: services.quote,
+        book: services.book,
         methods: services.methods,
       ),
     ),
