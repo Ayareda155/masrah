@@ -1,0 +1,36 @@
+{
+  "status": "success",
+  "total_results": 2,
+  "data": [
+    {
+      "id": "DEMO-001",
+      "title": "Demo Evening Concert",
+      "venue": "Example Main Hall",
+      "city": "Cairo",
+      "date": "2027-06-12T19:00:00Z",
+      "seat_categories": [
+        {
+          "name": "Bronze",
+          "price_egp": 800
+        },
+        {
+          "name": "Silver",
+          "price_egp": 1500
+        }
+      ]
+    },
+    {
+      "id": "DEMO-002",
+      "title": "Demo Theatre Matinee",
+      "venue": "Example Studio",
+      "city": "Giza",
+      "date": "2027-06-19T14:00:00Z",
+      "seat_categories": [
+        {
+          "name": "Standard",
+          "price_egp": 350
+        }
+      ]
+    }
+  ]
+}
